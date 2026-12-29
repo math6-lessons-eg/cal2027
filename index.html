@@ -43,6 +43,12 @@
   .btn.ghost{background:#fff;border-color:var(--line);color:#4a5f64}
   .btn.danger{background:var(--down);color:#fff}
   .btn:active{transform:translateY(1px)}
+
+  /* ---- install on the home screen ---- */
+  .install-wrap{margin:14px 0 0}
+  .btn.install{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+       min-height:48px;font-size:15px;border-radius:14px;box-shadow:0 6px 16px rgba(15,118,110,.22)}
+  .btn.install svg{flex:0 0 auto}
   .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
   .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
   .stat{background:var(--card);border-radius:var(--radius);padding:12px 8px;box-shadow:var(--shadow);text-align:center}
@@ -153,6 +159,13 @@
 </header>
 
 <main class="wrap">
+  <div class="install-wrap" id="installWrap" hidden>
+    <button id="installBtn" class="btn primary install" type="button">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M12 7.2v6.2"/><path d="M9.4 11 12 13.6 14.6 11"/></svg>
+      <span>ثبّتي التطبيق على الشاشة</span>
+    </button>
+  </div>
+
   <section class="summary" aria-label="ملخص السنة">
     <div class="stat">
       <span class="k">إجمالي الأيام المعلّمة</span>
@@ -506,6 +519,82 @@
     });
   }
 
+  /* ---------- install on the home screen ---------- */
+
+  var installWrap = document.getElementById('installWrap');
+  var installBtn = document.getElementById('installBtn');
+  var INSTALL_KEY = 'cal2027.install.v1';
+  var deferredPrompt = null;
+
+  function isStandalone() {
+    try {
+      if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches)) return true;
+    } catch (e) { /* very old browser */ }
+    return navigator.standalone === true;
+  }
+
+  function installLog(state) {
+    try {
+      localStorage.setItem(INSTALL_KEY, JSON.stringify({ state: state, at: new Date().toISOString() }));
+    } catch (e) { /* private mode */ }
+  }
+
+  function refreshInstall() {
+    installWrap.hidden = !(deferredPrompt && !isStandalone());
+  }
+
+  window.addEventListener('beforeinstallprompt', function (ev) {
+    ev.preventDefault();   /* keep Chrome's own mini-bar out of the way */
+    deferredPrompt = ev;
+    refreshInstall();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    installLog('installed');
+    installWrap.hidden = true;
+    toast('التطبيق اتثبّت على الشاشة');
+  });
+
+  installBtn.addEventListener('click', function () {
+    var ev = deferredPrompt;
+    if (!ev) { refreshInstall(); return; }
+    installBtn.disabled = true;
+    try {
+      ev.prompt();
+    } catch (e) {
+      deferredPrompt = null;
+      installBtn.disabled = false;
+      installLog('prompt-failed');
+      refreshInstall();
+      return;
+    }
+    Promise.resolve(ev.userChoice).then(function (res) {
+      var outcome = (res && res.outcome) || 'dismissed';
+      deferredPrompt = null;
+      installBtn.disabled = false;
+      installWrap.hidden = true;   /* a saved prompt works only once */
+      installLog(outcome);
+      toast(outcome === 'accepted'
+        ? 'تمام — التطبيق هيتثبّت على الشاشة'
+        : 'التثبيت اتلغى، جرّبي تاني بعد ما تفتحي الصفحة من جديد');
+    }, function () {
+      deferredPrompt = null;
+      installBtn.disabled = false;
+      installWrap.hidden = true;
+    });
+  });
+
+  try {
+    var mqStandalone = window.matchMedia('(display-mode: standalone)');
+    if (mqStandalone.addEventListener) mqStandalone.addEventListener('change', refreshInstall);
+    else if (mqStandalone.addListener) mqStandalone.addListener(refreshInstall);
+  } catch (e) {}
+
+  refreshInstall();
+
   /* small hook used by automated checks */
   window.__cal = {
     get marked() { return marked; },
@@ -514,7 +603,13 @@
     counts: counts,
     buildCsv: buildCsv,
     offset: offset,
-    daysInMonth: daysInMonth
+    daysInMonth: daysInMonth,
+    install: {
+      refresh: refreshInstall,
+      isStandalone: isStandalone,
+      get available() { return !!deferredPrompt; },
+      get state() { try { return localStorage.getItem(INSTALL_KEY); } catch (e) { return null; } }
+    }
   };
 })();
 </script>
