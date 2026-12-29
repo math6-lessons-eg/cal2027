@@ -562,29 +562,31 @@
     var ev = deferredPrompt;
     if (!ev) { refreshInstall(); return; }
     installBtn.disabled = true;
-    try {
-      ev.prompt();
-    } catch (e) {
-      deferredPrompt = null;
-      installBtn.disabled = false;
-      installLog('prompt-failed');
-      refreshInstall();
-      return;
-    }
-    Promise.resolve(ev.userChoice).then(function (res) {
-      var outcome = (res && res.outcome) || 'dismissed';
+
+    var settled = false;
+    var guard = setTimeout(function () { finish('unknown'); }, 45000);
+
+    function finish(outcome) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
       deferredPrompt = null;
       installBtn.disabled = false;
       installWrap.hidden = true;   /* a saved prompt works only once */
       installLog(outcome);
-      toast(outcome === 'accepted'
-        ? 'تمام — التطبيق هيتثبّت على الشاشة'
-        : 'التثبيت اتلغى، جرّبي تاني بعد ما تفتحي الصفحة من جديد');
-    }, function () {
-      deferredPrompt = null;
-      installBtn.disabled = false;
-      installWrap.hidden = true;
-    });
+      if (outcome === 'accepted') toast('تمام — التطبيق هيتثبّت على الشاشة');
+      else if (outcome === 'dismissed') toast('التثبيت اتلغى، جرّبي تاني بعد ما تفتحي الصفحة من جديد');
+    }
+
+    try {
+      ev.prompt();
+    } catch (e) {
+      finish('prompt-failed');
+      return;
+    }
+    Promise.resolve(ev.userChoice).then(function (res) {
+      finish((res && res.outcome) || 'dismissed');
+    }, function () { finish('unknown'); });
   });
 
   try {
