@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تقويم ٢٠٢٧</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="تقويم سنة ٢٠٢٧ لعدّ الأيام المعلّمة — يشتغل أوفلاين ويتثبّت على الشاشة الرئيسية.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تقويم ٢٠٢٧">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#eef2f3; --card:#fff; --ink:#12303a; --muted:#5f7479;
+    --accent:#0f766e; --accent-dark:#0b5d56; --gold:#a9772b;
+    --line:#e3e9ea; --up:#0f766e; --down:#b3402f;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,48,58,.06), 0 6px 18px rgba(16,48,58,.05);
+  }
+  body{
+    font-family:"Cairo","Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+    -webkit-text-size-adjust:100%; padding-bottom:32px;
+  }
+  .bar{position:sticky;top:0;z-index:20;background:rgba(238,242,243,.94);border-bottom:1px solid var(--line);
+       -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .bar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+  h1{font-size:20px;margin:0;font-weight:800;line-height:1.2}
+  .sub{margin:2px 0 0;font-size:11.5px;color:var(--muted);max-width:190px}
+  .acts{margin-inline-start:auto;display:flex;gap:8px;flex:0 0 auto}
+  .brand{min-width:0}
+  .btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid transparent;padding:10px 14px;
+       min-height:44px;white-space:nowrap;cursor:pointer;background:#fff;color:var(--ink);box-shadow:var(--shadow);
+       touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:active{background:var(--accent-dark)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:#4a5f64}
+  .btn.danger{background:var(--down);color:#fff}
+  .btn:active{transform:translateY(1px)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
+  .stat{background:var(--card);border-radius:var(--radius);padding:12px 8px;box-shadow:var(--shadow);text-align:center}
+  .stat .k{font-size:11.5px;color:var(--muted);display:block;margin-bottom:4px;font-weight:700}
+  .stat .v{font-size:26px;font-weight:800;line-height:1.15;display:block}
+  .stat .s{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+  .months{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:560px){.months{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:920px){.months{grid-template-columns:repeat(3,1fr)}}
+  .month{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 12px 10px;
+         border:1px solid rgba(16,48,58,.04)}
+  .m-head{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+  .m-head h2{font-size:17px;margin:0;font-weight:800}
+  .m-year{font-size:11px;color:var(--muted)}
+  .wd,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .wd{margin-bottom:6px}
+  .wd span{font-size:10.5px;color:var(--muted);text-align:center;font-weight:700;line-height:1.2}
+  .wd span.we{color:var(--gold)}
+  .d{aspect-ratio:1/1;min-height:38px;display:flex;align-items:center;justify-content:center;border-radius:11px;
+     border:1px solid transparent;background:#f4f7f7;color:var(--ink);font:inherit;font-size:14px;font-weight:600;
+     cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0;
+     transition:background .12s ease,color .12s ease,transform .08s ease,box-shadow .12s ease}
+  .d:active{transform:scale(.94)}
+  .d.empty{background:transparent;border:0;cursor:default}
+  .d.on{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:0 2px 6px rgba(15,118,110,.35)}
+  .m-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;
+          border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+  .cnt b{color:var(--ink);font-size:15px;font-weight:800}
+  .diff{font-weight:700;padding:3px 9px;border-radius:999px;background:#f0f4f4;color:var(--muted);white-space:nowrap;font-size:12px}
+  .diff.up{background:#e3f3f0;color:var(--up)}
+  .diff.down{background:#fbeae7;color:var(--down)}
+  .hint{font-size:12.5px;color:var(--muted);text-align:center;margin:18px 4px 0;line-height:1.7}
+  .modal{position:fixed;inset:0;background:rgba(9,32,38,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+  @media(min-width:560px){.modal{align-items:center}}
+  .sheet{background:#fff;border-radius:18px;padding:18px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .sheet h3{margin:0 0 6px;font-size:18px}
+  .sheet p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .sheet .row{display:flex;gap:8px}
+  .sheet .row .btn{flex:1}
+  #toast{position:fixed;inset-inline:0;bottom:22px;margin:0 auto;width:max-content;max-width:80vw;
+         background:#12303a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;z-index:60;
+         box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  [hidden]{display:none !important}
+  :focus-visible{outline:3px solid #0e7490;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <h1>تقويم ٢٠٢٧</h1>
+      <p class="sub">دوسي على أي يوم يعلّم، ودوسي تاني يشيل العلامة</p>
+    </div>
+    <div class="acts">
+      <button id="exportBtn" class="btn primary" type="button">تصدير</button>
+      <button id="clearBtn" class="btn ghost" type="button">مسح الكل</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary" aria-label="ملخص السنة">
+    <div class="stat">
+      <span class="k">إجمالي الأيام المعلّمة</span>
+      <span class="v" id="s-total">٠</span>
+      <span class="s">في السنة كلها</span>
+    </div>
+    <div class="stat">
+      <span class="k">أعلى شهر</span>
+      <span class="v" id="s-top">—</span>
+      <span class="s" id="s-top-sub">لسه مفيش علامات</span>
+    </div>
+    <div class="stat">
+      <span class="k">متوسط شهري</span>
+      <span class="v" id="s-avg">٠</span>
+      <span class="s">يوم في الشهر</span>
+    </div>
+  </section>
+
+  <section id="months" class="months" aria-label="شهور سنة ٢٠٢٧"></section>
+
+  <p class="hint">البيانات محفوظة على جهازك، وتفضل موجودة بعد ما تقفلي الصفحة وتفتحيها تاني.</p>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+    <h3 id="clear-title">مسح كل العلامات؟</h3>
+    <p>هيتم مسح كل الأيام المعلّمة في السنة. الخطوة دي مش ممكن ترجعيها.</p>
+    <div class="row">
+      <button id="confirmClear" class="btn danger" type="button">امسح الكل</button>
+      <button id="cancelClear" class="btn ghost" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<noscript><p class="wrap">الصفحة محتاجة تشغيل الجافاسكريبت في المتصفح.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var YEAR = 2027;
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var WEEKDAYS = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  var KEY = 'cal2027.marked.v1';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dateKey(m, d) { return YEAR + '-' + pad(m + 1) + '-' + pad(d); }
+  function daysInMonth(m) { return new Date(Date.UTC(YEAR, m + 1, 0)).getUTCDate(); }
+  /* offset: Saturday-first. getUTCDay: Sun=0 ... Sat=6  ->  Sat=0, Sun=1, ... Fri=6 */
+  function offset(m) { return (new Date(Date.UTC(YEAR, m, 1)).getUTCDay() + 1) % 7; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var o = raw ? JSON.parse(raw) : {};
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  }
+  var marked = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(marked)); } catch (e) { /* private mode */ }
+  }
+
+  function counts() {
+    var c = new Array(12).fill(0);
+    for (var k in marked) {
+      if (!Object.prototype.hasOwnProperty.call(marked, k) || !marked[k]) continue;
+      var p = k.split('-'), y = +p[0], m = +p[1];
+      if (y === YEAR && m >= 1 && m <= 12) c[m - 1]++;
+    }
+    return c;
+  }
+
+  var monthsEl = document.getElementById('months');
+
+  function build() {
+    var frag = document.createDocumentFragment();
+    for (var m = 0; m < 12; m++) {
+      var card = document.createElement('article');
+      card.className = 'month';
+      card.dataset.m = m;
+
+      var head = document.createElement('div');
+      head.className = 'm-head';
+      var h2 = document.createElement('h2');
+      h2.textContent = MONTHS[m];
+      var yr = document.createElement('span');
+      yr.className = 'm-year';
+      yr.textContent = ar(YEAR);
+      head.appendChild(h2); head.appendChild(yr);
+      card.appendChild(head);
+
+      var wd = document.createElement('div');
+      wd.className = 'wd';
+      for (var i = 0; i < 7; i++) {
+        var s = document.createElement('span');
+        s.textContent = WEEKDAYS[i];
+        if (i === 0 || i === 6) s.className = 'we'; /* السبت والجمعة */
+        wd.appendChild(s);
+      }
+      card.appendChild(wd);
+
+      var grid = document.createElement('div');
+      grid.className = 'days';
+      var off = offset(m);
+      for (var e = 0; e < off; e++) {
+        var blank = document.createElement('span');
+        blank.className = 'd empty';
+        grid.appendChild(blank);
+      }
+      var nd = daysInMonth(m);
+      for (var d = 1; d <= nd; d++) {
+        var k = dateKey(m, d);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'd';
+        b.dataset.d = k;
+        b.setAttribute('aria-label', WEEKDAYS[(off + d - 1) % 7] + ' ' + d + ' ' + MONTHS[m] + ' ' + YEAR);
+        var sp = document.createElement('span');
+        sp.textContent = ar(d);
+        b.appendChild(sp);
+        if (marked[k]) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
+        else { b.setAttribute('aria-pressed', 'false'); }
+        grid.appendChild(b);
+      }
+      card.appendChild(grid);
+
+      var foot = document.createElement('div');
+      foot.className = 'm-foot';
+      var cnt = document.createElement('span');
+      cnt.className = 'cnt';
+      var dif = document.createElement('span');
+      dif.className = 'diff';
+      foot.appendChild(cnt); foot.appendChild(dif);
+      card.appendChild(foot);
+
+      frag.appendChild(card);
+    }
+    monthsEl.appendChild(frag);
+  }
+
+  function refresh() {
+    var c = counts();
+    var total = c.reduce(function (a, b) { return a + b; }, 0);
+    var cards = monthsEl.querySelectorAll('.month');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var n = c[i];
+      var cnt = card.querySelector('.cnt');
+      cnt.innerHTML = '';
+      var b = document.createElement('b');
+      b.textContent = ar(n);
+      cnt.appendChild(b);
+      cnt.appendChild(document.createTextNode(' يوم'));
+
+      var dif = card.querySelector('.diff');
+      dif.className = 'diff';
+      if (i === 0) {
+        dif.textContent = 'أول شهر';
+        dif.title = 'مفيش شهر قبله في السنة';
+      } else {
+        var diff = c[i] - c[i - 1];
+        if (diff > 0) { dif.textContent = '+' + ar(diff); dif.classList.add('up'); }
+        else if (diff < 0) { dif.textContent = '-' + ar(Math.abs(diff)); dif.classList.add('down'); }
+        else { dif.textContent = 'زي الشهر اللي فات'; }
+        dif.title = 'الفرق عن ' + MONTHS[i - 1];
+      }
+    }
+
+    document.getElementById('s-total').textContent = ar(total);
+
+    var top = -1, topName = '—';
+    for (var j = 0; j < 12; j++) { if (c[j] > top) { top = c[j]; topName = MONTHS[j]; } }
+    document.getElementById('s-top').textContent = top > 0 ? topName : '—';
+    document.getElementById('s-top-sub').textContent = top > 0 ? (ar(top) + ' يوم') : 'لسه مفيش علامات';
+
+    var avg = total / 12;
+    document.getElementById('s-avg').textContent = ar(avg.toFixed(1)).replace('.', '٫');
+  }
+
+  monthsEl.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button.d') : null;
+    if (!btn || !btn.dataset.d) return;
+    var k = btn.dataset.d;
+    if (marked[k]) {
+      delete marked[k];
+      btn.classList.remove('on');
+      btn.setAttribute('aria-pressed', 'false');
+    } else {
+      marked[k] = true;
+      btn.classList.add('on');
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    save();
+    refresh();
+  });
+
+  /* ---------- export ---------- */
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function buildCsv() {
+    var c = counts();
+    var total = c.reduce(function (a, b) { return a + b; }, 0);
+    var rows = [];
+    rows.push(['تقويم ' + YEAR + ' — الأيام المعلّمة']);
+    rows.push([]);
+    rows.push(['الشهر', 'عدد الأيام المعلّمة', 'الفرق عن الشهر السابق']);
+    for (var i = 0; i < 12; i++) {
+      rows.push([MONTHS[i], c[i], i === 0 ? '' : c[i] - c[i - 1]]);
+    }
+    rows.push(['الإجمالي', total, '']);
+    rows.push(['المتوسط الشهري', (total / 12).toFixed(1), '']);
+    rows.push([]);
+    rows.push(['التاريخ', 'اليوم', 'الشهر', 'يوم الشهر']);
+    var keys = Object.keys(marked).filter(function (k) { return marked[k]; }).sort();
+    for (var n = 0; n < keys.length; n++) {
+      var p = keys[n].split('-');
+      var y = +p[0], m = +p[1], d = +p[2];
+      var wd = WEEKDAYS[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 1) % 7];
+      rows.push([keys[n], wd, MONTHS[m - 1], d]);
+    }
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  function exportCsv() {
+    var csv = buildCsv();
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'تقويم-2027.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast('تم تنزيل الملف');
+  }
+
+  /* ---------- clear ---------- */
+
+  var modal = document.getElementById('modal');
+
+  document.getElementById('exportBtn').addEventListener('click', exportCsv);
+
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    if (!Object.keys(marked).length) { toast('مفيش أيام معلّمة'); return; }
+    modal.hidden = false;
+  });
+
+  document.getElementById('cancelClear').addEventListener('click', function () { modal.hidden = true; });
+
+  document.getElementById('confirmClear').addEventListener('click', function () {
+    marked = {};
+    save();
+    var on = monthsEl.querySelectorAll('button.d.on');
+    for (var i = 0; i < on.length; i++) {
+      on[i].classList.remove('on');
+      on[i].setAttribute('aria-pressed', 'false');
+    }
+    refresh();
+    modal.hidden = true;
+    toast('تم مسح كل العلامات');
+  });
+
+  modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.hidden = true; });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !modal.hidden) modal.hidden = true; });
+
+  /* keep tabs in sync */
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== KEY) return;
+    marked = load();
+    var all = monthsEl.querySelectorAll('button.d');
+    for (var i = 0; i < all.length; i++) {
+      var on = !!marked[all[i].dataset.d];
+      all[i].classList.toggle('on', on);
+      all[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    refresh();
+  });
+
+  build();
+  refresh();
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  /* small hook used by automated checks */
+  window.__cal = {
+    get marked() { return marked; },
+    counts: counts,
+    buildCsv: buildCsv,
+    offset: offset,
+    daysInMonth: daysInMonth
+  };
+})();
+</script>
+</body>
+</html>
